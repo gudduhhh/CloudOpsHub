@@ -45,3 +45,9 @@ docker-compose.yml.broken
 server-final-backup/
 src-final-backup/
 **/*.backup
+
+# Terraform local files
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log

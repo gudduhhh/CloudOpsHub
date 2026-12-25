@@ -74,7 +74,9 @@ resource "aws_db_instance" "main" {
   password                = var.database_password
   db_subnet_group_name    = aws_db_subnet_group.main.name
   skip_final_snapshot     = true
+  storage_encrypted       = true
   publicly_accessible     = false
+  vpc_security_group_ids  = [aws_security_group.rds.id]
   backup_retention_period = 7
   tags                    = local.tags
 }
@@ -93,6 +95,7 @@ resource "aws_elasticache_replication_group" "main" {
   port                       = 6379
   subnet_group_name          = aws_elasticache_subnet_group.main.name
   automatic_failover_enabled = false
+  security_group_ids         = [aws_security_group.redis.id]
   tags                       = local.tags
 }
 

@@ -23,3 +23,13 @@ variable "database_password" {
   sensitive = true
   default   = "change-me-before-apply"
 }
+
+variable "cpu_target" {
+  type    = number
+  default = 70
+}
+
+variable "alert_email" {
+  type    = string
+  default = ""
+}

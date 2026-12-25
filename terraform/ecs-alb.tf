@@ -1,6 +1,6 @@
 variable "container_image" {
   type    = string
-  default = "public.ecr.aws/docker/library/nginx:alpine"
+  default = ""
 }
 
 variable "container_port" {
@@ -60,6 +60,13 @@ resource "aws_security_group" "ecs" {
     security_groups = [aws_security_group.alb.id]
   }
 
+  ingress {
+    from_port       = 3000
+    to_port         = 3000
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb.id]
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -101,7 +108,7 @@ resource "aws_lb_listener" "http" {
 
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.api.arn
+    target_group_arn = aws_lb_target_group.frontend.arn
   }
 }
 
@@ -116,7 +123,7 @@ resource "aws_ecs_task_definition" "api" {
   container_definitions = jsonencode([
     {
       name      = "api"
-      image     = var.container_image
+      image     = var.container_image != "" ? var.container_image : "${aws_ecr_repository.api.repository_url}:latest"
       essential = true
       portMappings = [{
         containerPort = var.container_port

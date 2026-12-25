@@ -1,3 +1,14 @@
+resource "aws_sns_topic" "alerts" {
+  name = "${local.name}-alerts"
+  tags = local.tags
+}
+
+resource "aws_sns_topic_subscription" "email" {
+  count     = var.alert_email == "" ? 0 : 1
+  topic_arn = aws_sns_topic.alerts.arn
+  protocol  = "email"
+  endpoint  = var.alert_email
+}
 resource "aws_cloudwatch_metric_alarm" "ecs_cpu_high" {
   alarm_name          = "${local.name}-ecs-cpu-high"
   alarm_description   = "ECS API CPU usage is high"
@@ -14,6 +25,7 @@ resource "aws_cloudwatch_metric_alarm" "ecs_cpu_high" {
     ServiceName = aws_ecs_service.api.name
   }
 
+  alarm_actions      = [aws_sns_topic.alerts.arn]
   treat_missing_data = "notBreaching"
   tags               = local.tags
 }
@@ -34,6 +46,7 @@ resource "aws_cloudwatch_metric_alarm" "alb_5xx" {
     TargetGroup  = aws_lb_target_group.api.arn_suffix
   }
 
+  alarm_actions      = [aws_sns_topic.alerts.arn]
   treat_missing_data = "notBreaching"
   tags               = local.tags
 }
@@ -53,6 +66,7 @@ resource "aws_cloudwatch_metric_alarm" "rds_cpu_high" {
     DBInstanceIdentifier = aws_db_instance.main.identifier
   }
 
+  alarm_actions      = [aws_sns_topic.alerts.arn]
   treat_missing_data = "notBreaching"
   tags               = local.tags
 }

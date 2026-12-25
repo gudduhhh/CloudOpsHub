@@ -29,8 +29,16 @@ jobs:
           docker compose logs
           exit 1
 
-      - name: Verify frontend
-        run: curl --fail http://localhost:3000
+      - name: Wait for frontend
+        run: |
+          for i in {1..30}; do
+            if curl --fail http://localhost:3000; then
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose logs frontend
+          exit 1
 
       - name: Show service status
         run: docker compose ps

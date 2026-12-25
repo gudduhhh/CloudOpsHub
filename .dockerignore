@@ -1,0 +1,9 @@
+﻿node_modules
+dist
+.output
+.vinxi
+.git
+terraform\.terraform
+terraform\tfplan
+*.zip
+build-before-cleanup.log

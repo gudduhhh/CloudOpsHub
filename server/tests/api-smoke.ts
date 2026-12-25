@@ -1,10 +1,10 @@
-﻿const API = process.env.API_URL || "http://localhost:4000/api";
+const API = process.env.API_URL || "http://localhost:4000/api";
 const email = process.env.TEST_EMAIL || "gudduhh.yadav@gmail.com";
 const password = process.env.TEST_PASSWORD || "Guddu@12345";
 
-async function request(path: string, options: RequestInit = {}) {
+async function request(path: string, options: RequestInit = {}): Promise<any> {
   const response = await fetch(`${API}${path}`, options);
-  const data = await response.json().catch(() => ({}));
+  const data: any = await response.json().catch(() => ({}));
 
   if (!response.ok) {
     throw new Error(`${path} failed: ${response.status} ${JSON.stringify(data)}`);

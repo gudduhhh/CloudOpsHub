@@ -51,3 +51,4 @@ src-final-backup/
 *.tfstate
 *.tfstate.*
 crash.log
+terraform/tfplan

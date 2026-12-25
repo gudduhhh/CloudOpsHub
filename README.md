@@ -240,6 +240,7 @@ The API smoke test validates authentication, shipments, alerts, sensors and publ
 - Admin-only management routes
 - Zod request validation
 - Audit logging
+- Trivy container vulnerability scanning in CI
 - Environment secrets excluded from Git
 - PostgreSQL and Redis isolated through Docker networking
 

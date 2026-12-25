@@ -1,0 +1,1 @@
+create index if not exists org_settings_default_hub_idx on public.org_settings (default_hub_id);

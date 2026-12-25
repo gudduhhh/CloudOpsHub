@@ -1,5 +1,7 @@
 # ColdChain Guardian
 
+[![CI](https://github.com/gudduhhh/CloudOpsHub/actions/workflows/ci.yml/badge.svg)](https://github.com/gudduhhh/CloudOpsHub/actions/workflows/ci.yml)
+
 ColdChain Guardian is a production-style cold-chain logistics monitoring platform for managing temperature-sensitive shipments, IoT sensors, delivery progress and operational alerts.
 
 The platform provides role-based access, shipment monitoring, temperature health visualization, public shipment tracking, audit history, password recovery and Dockerized deployment.

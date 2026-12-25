@@ -262,3 +262,13 @@ ColdChain Guardian is a full-stack cold-chain logistics monitoring platform buil
 **Guddu Yadav**
 
 Cloud and DevOps focused full-stack project built for portfolio and production-style learning.
+
+## API Documentation and Observability
+
+API documentation: http://localhost:4000/api/docs
+
+Prometheus metrics: http://localhost:4000/api/metrics
+
+Health check: http://localhost:4000/api/health
+
+The API includes Helmet security headers and rate limiting.

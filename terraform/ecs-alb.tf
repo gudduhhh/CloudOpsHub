@@ -76,43 +76,6 @@ resource "aws_security_group" "ecs" {
   tags = local.tags
 }
 
-resource "aws_lb" "main" {
-  name               = substr(replace("${local.name}-alb", "_", "-"), 0, 32)
-  load_balancer_type = "application"
-  security_groups    = [aws_security_group.alb.id]
-  subnets            = module.network.public_subnet_ids
-  tags               = local.tags
-}
-
-resource "aws_lb_target_group" "api" {
-  name        = substr(replace("${local.name}-tg", "_", "-"), 0, 32)
-  port        = var.container_port
-  protocol    = "HTTP"
-  target_type = "ip"
-  vpc_id      = module.network.vpc_id
-
-  health_check {
-    path                = "/api/docs"
-    matcher             = "200-399"
-    healthy_threshold   = 2
-    unhealthy_threshold = 3
-    interval            = 30
-    timeout             = 5
-  }
-  tags = local.tags
-}
-
-resource "aws_lb_listener" "http" {
-  load_balancer_arn = aws_lb.main.arn
-  port              = 80
-  protocol          = "HTTP"
-
-  default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.frontend.arn
-  }
-}
-
 resource "aws_ecs_task_definition" "api" {
   family                   = "${local.name}-api"
   network_mode             = "awsvpc"
@@ -163,15 +126,15 @@ resource "aws_ecs_service" "api" {
   }
 
   load_balancer {
-    target_group_arn = aws_lb_target_group.api.arn
+    target_group_arn = module.alb.api_target_group_arn
     container_name   = "api"
     container_port   = var.container_port
   }
 
-  depends_on = [aws_lb_listener.http]
+  depends_on = [module.alb]
   tags       = local.tags
 }
 
 output "load_balancer_dns" {
-  value = aws_lb.main.dns_name
+  value = module.alb.dns_name
 }

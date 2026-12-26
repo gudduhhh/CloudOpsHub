@@ -25,6 +25,16 @@ module "network" {
   availability_zones = slice(data.aws_availability_zones.available.names, 0, 2)
 }
 
+module "alb" {
+  source            = "./modules/alb"
+  project_name      = var.project_name
+  environment       = var.environment
+  vpc_id            = module.network.vpc_id
+  public_subnet_ids = module.network.public_subnet_ids
+  security_group_id = aws_security_group.alb.id
+  container_port    = var.container_port
+}
+
 resource "aws_ecs_cluster" "main" {
   name = "${local.name}-cluster"
   setting {
@@ -41,8 +51,8 @@ module "monitoring" {
   alert_email          = var.alert_email
   cluster_name         = aws_ecs_cluster.main.name
   service_name         = aws_ecs_service.api.name
-  load_balancer_suffix = aws_lb.main.arn_suffix
-  target_group_suffix  = aws_lb_target_group.api.arn_suffix
+  load_balancer_suffix = module.alb.load_balancer_suffix
+  target_group_suffix  = module.alb.api_target_group_suffix
   db_identifier        = module.database.db_identifier
 }
 
@@ -164,4 +174,24 @@ moved {
 moved {
   from = aws_cloudwatch_metric_alarm.rds_cpu_high
   to   = module.monitoring.aws_cloudwatch_metric_alarm.rds_cpu_high
+}
+moved {
+  from = aws_lb.main
+  to   = module.alb.aws_lb.main
+}
+moved {
+  from = aws_lb_target_group.api
+  to   = module.alb.aws_lb_target_group.api
+}
+moved {
+  from = aws_lb_target_group.frontend
+  to   = module.alb.aws_lb_target_group.frontend
+}
+moved {
+  from = aws_lb_listener.http
+  to   = module.alb.aws_lb_listener.http
+}
+moved {
+  from = aws_lb_listener_rule.api
+  to   = module.alb.aws_lb_listener_rule.api
 }

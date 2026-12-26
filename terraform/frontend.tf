@@ -1,38 +1,4 @@
 
-resource "aws_lb_target_group" "frontend" {
-  name        = trimsuffix(substr(replace("${local.name}-frontend-tg", "_", "-"), 0, 32), "-")
-  port        = 3000
-  protocol    = "HTTP"
-  target_type = "ip"
-  vpc_id      = module.network.vpc_id
-
-  health_check {
-    path                = "/"
-    healthy_threshold   = 2
-    unhealthy_threshold = 3
-    interval            = 30
-    timeout             = 5
-  }
-
-  tags = local.tags
-}
-
-resource "aws_lb_listener_rule" "api" {
-  listener_arn = aws_lb_listener.http.arn
-  priority     = 100
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.api.arn
-  }
-
-  condition {
-    path_pattern {
-      values = ["/api/*"]
-    }
-  }
-}
-
 resource "aws_ecs_task_definition" "frontend" {
   family                   = "${local.name}-frontend"
   network_mode             = "awsvpc"
@@ -81,11 +47,11 @@ resource "aws_ecs_service" "frontend" {
   }
 
   load_balancer {
-    target_group_arn = aws_lb_target_group.frontend.arn
+    target_group_arn = module.alb.frontend_target_group_arn
     container_name   = "frontend"
     container_port   = 3000
   }
 
-  depends_on = [aws_lb_listener.http]
+  depends_on = [module.alb]
   tags       = local.tags
 }

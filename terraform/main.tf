@@ -41,6 +41,16 @@ module "ecs" {
   environment  = var.environment
 }
 
+module "iam" {
+  source                  = "./modules/iam"
+  project_name            = var.project_name
+  environment             = var.environment
+  github_repository       = var.github_repository
+  ecs_execution_role_arn  = aws_iam_role.ecs_execution.arn
+  api_repository_arn      = module.ecr.api_repository_arn
+  frontend_repository_arn = module.ecr.frontend_repository_arn
+  worker_repository_arn   = module.ecr.worker_repository_arn
+}
 module "monitoring" {
   source               = "./modules/monitoring"
   project_name         = var.project_name
@@ -194,4 +204,24 @@ moved {
 moved {
   from = aws_ecs_cluster.main
   to   = module.ecs.aws_ecs_cluster.main
+}
+moved {
+  from = aws_iam_openid_connect_provider.github
+  to   = module.iam.aws_iam_openid_connect_provider.github
+}
+moved {
+  from = aws_iam_role.github_actions
+  to   = module.iam.aws_iam_role.github_actions
+}
+moved {
+  from = aws_iam_policy.github_actions
+  to   = module.iam.aws_iam_policy.github_actions
+}
+moved {
+  from = aws_iam_role_policy_attachment.github_actions
+  to   = module.iam.aws_iam_role_policy_attachment.github_actions
+}
+
+output "github_actions_role_arn" {
+  value = module.iam.github_actions_role_arn
 }

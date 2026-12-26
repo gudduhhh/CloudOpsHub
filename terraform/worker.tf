@@ -25,7 +25,7 @@ resource "aws_ecs_task_definition" "worker" {
 
       secrets = [{
         name      = "DATABASE_URL"
-        valueFrom = "${aws_secretsmanager_secret.database.arn}:database_url::"
+        valueFrom = aws_secretsmanager_secret.database.arn
       }]
 
       logConfiguration = {

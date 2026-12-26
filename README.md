@@ -1,318 +1,222 @@
-# ColdChain Guardian
+# CloudOpsHub
 
-[![CI](https://github.com/gudduhhh/CloudOpsHub/actions/workflows/ci.yml/badge.svg)](https://github.com/gudduhhh/CloudOpsHub/actions/workflows/ci.yml)
+<div align="center">
 
-ColdChain Guardian is a production-style cold-chain logistics monitoring platform for managing temperature-sensitive shipments, IoT sensors, delivery progress and operational alerts.
+## Cold-chain logistics monitoring, built like a production platform.
 
-The platform provides role-based access, shipment monitoring, temperature health visualization, public shipment tracking, audit history, password recovery and Dockerized deployment.
+Track temperature-sensitive shipments, sensor health, operational alerts and delivery progress from one focused workspace.
 
-## Product Screenshots
+<a href="https://github.com/gudduhhh/CloudOpsHub/releases/tag/v1.2.0"><img src="https://img.shields.io/github/v/release/gudduhhh/CloudOpsHub?style=for-the-badge&color=2563EB&label=latest%20release" alt="Latest release"></a>
+<a href="https://github.com/gudduhhh/CloudOpsHub/actions"><img src="https://img.shields.io/github/actions/workflow/status/gudduhhh/CloudOpsHub/ci.yml?style=for-the-badge&label=CI" alt="CI status"></a>
+<a href="https://github.com/gudduhhh/CloudOpsHub"><img src="https://img.shields.io/github/license/gudduhhh/CloudOpsHub?style=for-the-badge&color=0EA5E9" alt="License"></a>
 
-### Operations Dashboard
+<br><br>
 
-![Operations Dashboard](docs/screenshots/overview.png)
+<img src="docs/screenshots/overview.png" alt="CloudOpsHub operations dashboard" width="900">
 
-### Shipment Management
+</div>
 
-![Shipment Management](docs/screenshots/shipments.png)
+## Overview
 
-### Alerts
+CloudOpsHub is a full-stack cold-chain logistics platform for teams that need a clear operational view of shipments, sensors, temperature compliance and alerts.
 
-![Alerts](docs/screenshots/alerts.png)
+The project combines a polished operations dashboard with a containerized backend and reusable AWS infrastructure. It was deployed and verified on ECS Fargate, then safely decommissioned after validation to avoid unnecessary cloud cost.
 
-### Sensor Monitoring
+## Product highlights
 
-![Sensor Monitoring](docs/screenshots/sensors.png)
+| Area | What it provides |
+|---|---|
+| **Operations dashboard** | KPIs, temperature health, shipment risk and attention-required alerts |
+| **Shipments** | Creation, assignment, status updates, routes, ETA and live tracking context |
+| **Sensors** | Connectivity, battery, signal, calibration and latest readings |
+| **Alerts** | Critical/warning workflows with acknowledge, resolve and escalate actions |
+| **Reports** | Historical performance, compliance trends and CSV/PDF export |
+| **Settings** | Profile, organization, hubs, alert rules, team roles and security controls |
+| **Public tracking** | Shareable tracking-code experience for shipment visibility |
 
-### Reports
+## Interface preview
 
-![Reports](docs/screenshots/reports.png)
+<div align="center">
 
-### Settings and Team Management
+<table>
+<tr>
+<td><img src="docs/screenshots/overview.png" alt="Overview dashboard" width="430"></td>
+<td><img src="docs/screenshots/shipments.png" alt="Shipment management" width="430"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/alerts.png" alt="Operational alerts" width="430"></td>
+<td><img src="docs/screenshots/sensors.png" alt="Sensor monitoring" width="430"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/reports.png" alt="Reports" width="430"></td>
+<td><img src="docs/screenshots/settings-team.png" alt="Team management" width="430"></td>
+</tr>
+</table>
 
-![Settings](docs/screenshots/settings-team.png)
+<sub>Additional views: <a href="docs/screenshots/login%20page.png">login</a> · <a href="docs/screenshots/track.png">public tracking</a> · <a href="docs/screenshots/settings-organization.png">organization settings</a> · <a href="docs/screenshots/settings-profile.png">profile settings</a></sub>
 
-### Public Shipment Tracking
-
-![Public Tracking](docs/screenshots/track.png)
-
-## Key Features
-
-- Full-stack cold-chain logistics monitoring platform
-- Role-based access for Admin, Manager, Field Employee and Viewer
-- Shipment lifecycle management from creation to delivery
-- Public shipment tracking using tracking codes
-- Temperature health monitoring with safe-range visualization
-- Sensor battery, signal, connectivity and calibration monitoring
-- Alert acknowledgement, resolution and escalation workflows
-- Shipment assignment for field employees
-- Team, hub and organization management
-- Password change and admin-assisted OTP password recovery
-- Session invalidation after password changes
-- Audit logging for operational and security actions
-- Reports with CSV/PDF export
-- Responsive layouts with loading, empty and error states
-- Dockerized frontend, API, PostgreSQL and Redis services
+</div>
 
 ## Architecture
 
 ```mermaid
-flowchart TD
-    User[Operations User] --> Frontend[React + TanStack Start Frontend]
-    Frontend --> API[Express REST API]
-    API --> PostgreSQL[(PostgreSQL)]
-    API --> Redis[(Redis)]
-    API --> Auth[JWT Authentication]
-    API --> Audit[Audit Logging]
+flowchart TB
+    User[Operations users] --> Frontend[React frontend]
+    Frontend --> ALB[Application Load Balancer]
+    ALB --> API[Express REST API]
+    API --> RDS[(Amazon RDS PostgreSQL)]
+    API --> Redis[(Amazon ElastiCache Redis)]
+    API --> Worker[Background worker]
+    API --> Secrets[AWS Secrets Manager]
+    API --> Observability[CloudWatch and SNS]
 ```
 
-## Technology Stack
+## Technology stack
 
-### Frontend
+### Application
 
-- React 19
-- TypeScript
-- TanStack Start and TanStack Router
-- TanStack Query
-- Tailwind CSS
-- Recharts
-- Lucide Icons
-- jsPDF
+![React](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-runtime-000000?logo=bun&logoColor=white)
+![Express](https://img.shields.io/badge/Express-REST-000000?logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 
-### Backend
+- React, TypeScript, TanStack Start and TanStack Router
+- Tailwind CSS, Recharts and Lucide Icons
+- Bun, Express, JWT, bcrypt and Zod
+- PostgreSQL, Redis and database migrations
 
-- Bun
-- Express
-- TypeScript
-- JWT authentication
-- bcrypt password hashing
-- Zod request validation
-- REST API architecture
+### Cloud and DevOps
 
-### Infrastructure
+![AWS](https://img.shields.io/badge/AWS-ECS%20%7C%20RDS%20%7C%20ECR-232F3E?logo=amazonaws&logoColor=FF9900)
+![Terraform](https://img.shields.io/badge/Terraform-modular-7B42BC?logo=terraform&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-containerized-2496ED?logo=docker&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-CI%2FCD-2088FF?logo=githubactions&logoColor=white)
+![Trivy](https://img.shields.io/badge/Trivy-security%20scan-1904DA?logo=aqua&logoColor=white)
 
-- Docker and Docker Compose
-- PostgreSQL 16
-- Redis 7
-- Database migrations
-- Container health checks
-- Automated API smoke tests
+- ECS Fargate, ECR, RDS PostgreSQL and ElastiCache Redis
+- VPC with public/private subnet design and ALB routing
+- AWS Secrets Manager, CloudWatch logs, alarms and SNS notifications
+- GitHub Actions with OIDC-based IAM access
+- Docker Compose integration environment
+- Trivy container vulnerability scanning
 
-## Role-Based Access
+## Terraform modules
 
-| Role | Capabilities |
+The infrastructure is split into reusable modules with state-safe migration history:
+
+| Module | Responsibility |
 |---|---|
-| Operations Admin | Full access, team management, hubs, organization settings and audit history |
-| Operations Manager | Shipment operations, monitoring, alerts and reports |
-| Field Employee | Assigned shipments, shipment updates and issue reporting |
-| Viewer | Read-only access to operational data |
+| `network` | VPC, public/private subnets, routes, NAT and internet gateway |
+| `ecr` | API, frontend and worker image repositories |
+| `ecs` | ECS cluster and container insights |
+| `alb` | Load balancer, target groups, listener and API routing |
+| `database` | RDS PostgreSQL and subnet group |
+| `redis` | ElastiCache Redis and subnet group |
+| `iam` | ECS execution role and GitHub OIDC deployment role |
+| `monitoring` | CloudWatch logs, alarms and SNS notifications |
 
-## Main Modules
+## CI/CD and quality gates
 
-### Dashboard
+The repository includes GitHub Actions workflows for:
 
-- Active shipment summary
-- At-risk shipment count
-- Delivered shipment metrics
-- Open alert count
-- Temperature health chart
-- Last synced indicator and manual refresh
-- Attention-required alerts
+- Application verification and typechecking
+- Docker integration testing
+- Terraform validation
+- Trivy security scanning
+- ECR image workflows
+- ECS deployment workflow
 
-### Shipments
+The deployment workflow uses GitHub OIDC instead of long-lived AWS access keys.
 
-- Create and manage shipments
-- Assign sensors and field employees
-- Track origin, destination and ETA
-- Monitor current temperature
-- Update shipment status
-- Release completed assignments
+## Verification evidence
 
-### Sensors
+The project was verified with:
 
-- Online/offline state
-- Battery percentage
-- Signal strength
-- Calibration status
-- Assigned shipment
-- Latest readings
-- Sensor replacement workflow
+- Terraform plan showing no infrastructure drift
+- TypeScript typecheck with no errors
+- Docker integration test with API, worker, PostgreSQL and Redis
+- Production API health and database connectivity checks
+- ECS service health checks
+- API smoke test covering authentication, shipments, alerts, sensors and public tracking
 
-### Alerts
+Saved evidence:
 
-- Critical and warning alerts
-- Acknowledge, resolve and escalate actions
-- Shipment-specific issue reporting
+- [`API health`](docs/evidence/api-health.txt)
+- [`ECS services`](docs/evidence/ecs-services.txt)
+- [`Terraform plan`](docs/evidence/terraform-plan.txt)
 
-### Public Tracking
+## Local development
 
-- Tracking code search
-- Shipment status and route
-- Current temperature and safe range
-- ETA and last update
-- Shareable tracking link
-- Downloadable shipment summary
+### Requirements
 
-### Settings
+- Bun 1.5+
+- Docker Desktop
+- Git
 
-- Profile and photo management
-- Organization preferences
-- Alert preferences and temperature rules
-- Team and role management
-- Hub management
-- Audit history
-- Password change and recovery
-
-## Database Entities
-
-`users`, `profiles`, `shipments`, `sensors`, `sensor_readings`, `alerts`, `notifications`, `hubs`, `user_hubs`, `invitations`, `audit_log`, `password_reset_requests` and `org_settings`.
-
-## Project Structure
-
-```text
-CloudOpsHub/
-├── src/
-│   ├── components/
-│   ├── hooks/
-│   ├── lib/
-│   ├── routes/
-│   └── types/
-├── server/
-│   ├── database/
-│   ├── src/
-│   └── tests/
-├── drizzle/migrations/
-├── docs/screenshots/
-├── Dockerfile.frontend
-├── docker-compose.yml
-└── package.json
-```
-
-## Local Development
+### Start the full stack
 
 ```bash
+git clone https://github.com/gudduhhh/CloudOpsHub.git
+cd CloudOpsHub
 bun install
-docker compose up -d postgres redis api
-bun run dev
-```
-
-Development URL: `http://localhost:8080`
-
-## Production-Style Docker Run
-
-```bash
 docker compose up -d --build
 ```
 
-| Service | Address |
+### Service URLs
+
+| Service | URL |
 |---|---|
-| Frontend | http://localhost:3000 |
-| API | http://localhost:4000 |
-| API Health | http://localhost:4000/api/health |
-| PostgreSQL | localhost:5432 |
-| Redis | localhost:6379 |
+| Frontend | `http://localhost:3000` |
+| API | `http://localhost:4000` |
+| API health | `http://localhost:4000/api/health` |
+| API documentation | `http://localhost:4000/api/docs` |
+| Prometheus | `http://localhost:9090` |
+| Grafana | `http://localhost:3001` |
 
-Check services:
-
-```bash
-docker compose ps
-```
-
-## Testing
+### Run checks
 
 ```bash
 bun run test
-
 cd server
 bun run typecheck
 bun run test:smoke
 ```
 
-The API smoke test validates authentication, shipments, alerts, sensors and public tracking.
-
 ## Security
 
-- JWT-based authentication
-- bcrypt password hashing
-- Password-change session invalidation
-- Backend role authorization
-- Field employee shipment filtering
-- Admin-only management routes
+- JWT authentication and bcrypt password hashing
+- Backend role authorization and protected routes
 - Zod request validation
-- Audit logging
-- Trivy container vulnerability scanning in CI
-- Environment secrets excluded from Git
-- PostgreSQL and Redis isolated through Docker networking
+- Session invalidation after password changes
+- Secrets excluded from Git
+- GitHub OIDC for AWS access
+- Trivy security scanning in CI
+- Private networking for database services
+- CloudWatch monitoring and SNS alerting
 
-## Resume Description
+## Project structure
 
-ColdChain Guardian is a full-stack cold-chain logistics monitoring platform built with React, TypeScript, TanStack Start, Bun, Express, PostgreSQL, Redis and Docker. Implemented role-based authentication, shipment and sensor monitoring, temperature health visualization, alert workflows, public tracking, password recovery, audit logging, database migrations, automated API smoke tests and production-style container orchestration.
+```text
+CloudOpsHub/
+├── src/                 # Frontend application
+├── server/              # API, worker and database bootstrap
+├── terraform/           # AWS infrastructure and reusable modules
+├── docs/screenshots/    # Product interface previews
+├── docs/evidence/       # Verification outputs
+├── monitoring/          # Prometheus and Grafana configuration
+├── .github/workflows/   # CI/CD workflows
+├── docker-compose.yml
+└── README.md
+```
 
-## Resume Bullet Points
+## Release
 
-- Built a full-stack cold-chain logistics monitoring platform using React, TypeScript, Bun, Express, PostgreSQL, Redis and Docker.
-- Implemented role-based access control for Operations Admins, Managers, Field Employees and Viewers with backend authorization.
-- Developed shipment, sensor and alert workflows with temperature safe-range monitoring, sensor assignment and operational status tracking.
-- Added public shipment tracking, password recovery, audit logging, session invalidation and admin-controlled team management.
-- Containerized frontend, API, PostgreSQL and Redis services using Docker Compose with health checks and production-style runtime configuration.
-- Added database migrations, indexed operational queries and automated API smoke tests covering authentication, shipments, alerts, sensors and public tracking.
+Latest portfolio release: **[v1.2.0](https://github.com/gudduhhh/CloudOpsHub/releases/tag/v1.2.0)**
 
 ## Author
 
-**Guddu Yadav**
+**Guddu Yadav** · Cloud and DevOps focused developer
 
-Cloud and DevOps focused full-stack project built for portfolio and production-style learning.
-
-## API Documentation and Observability
-
-API documentation: http://localhost:4000/api/docs
-
-Prometheus metrics: http://localhost:4000/api/metrics
-
-Health check: http://localhost:4000/api/health
-
-The API includes Helmet security headers and rate limiting.
-
-## AWS Production Deployment
-
-CloudOpsHub is deployed on AWS using Terraform and ECS Fargate.
-
-### AWS Architecture
-
-- Amazon VPC with public and private subnets
-- Application Load Balancer for frontend and API routing
-- ECS Fargate services for API, frontend and worker
-- Amazon ECR repositories for container images
-- Amazon RDS PostgreSQL
-- Amazon ElastiCache Redis
-- AWS Secrets Manager for database credentials
-- CloudWatch logs, metrics and alarms
-- SNS email alerts
-- ECS CPU target-tracking autoscaling
-- GitHub Actions OIDC with IAM least-privilege access
-
-### Terraform Modules
-
-Terraform infrastructure is organized into reusable modules:
-
-- Network
-- ECR
-- ECS
-- ALB
-- Database
-- Redis
-- IAM
-- Monitoring
-
-### Validation
-
-The project has been verified with:
-
-- Terraform validation
-- TypeScript typecheck
-- Docker integration tests
-- Trivy security scanning
-- Production API smoke tests
-- ECS service health checks
-- Database connectivity verification
-
+Built to demonstrate practical AWS infrastructure, Terraform modularization, container orchestration, CI/CD, security scanning and production-style application delivery.

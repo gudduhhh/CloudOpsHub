@@ -1,4 +1,4 @@
-﻿name: Build and Push Images
+name: Build and Push Images
 
 on:
   workflow_dispatch:
@@ -16,6 +16,7 @@ env:
   AWS_REGION: ap-south-1
   API_REPOSITORY: cloudopshub-production-api
   FRONTEND_REPOSITORY: cloudopshub-production-frontend
+  WORKER_REPOSITORY: cloudopshub-production-worker
 
 jobs:
   build-and-push:
@@ -50,3 +51,10 @@ jobs:
         run: |
           docker build -t "$REGISTRY/$FRONTEND_REPOSITORY:$IMAGE_TAG" .
           docker push "$REGISTRY/$FRONTEND_REPOSITORY:$IMAGE_TAG"
+      - name: Build and push worker image
+        env:
+          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          docker build -t "$REGISTRY/$WORKER_REPOSITORY:$IMAGE_TAG" ./server
+          docker push "$REGISTRY/$WORKER_REPOSITORY:$IMAGE_TAG"

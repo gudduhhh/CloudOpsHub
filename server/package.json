@@ -6,7 +6,8 @@
     "scripts": {
         "typecheck": "bun check",
         "reset-admin": "bun reset-admin.ts",
-        "test:smoke": "bun tests/api-smoke.ts"
+        "test:smoke": "bun tests/api-smoke.ts",
+        "worker": "bun src/worker.ts"
     },
     "devDependencies": {
         "@types/bun": "latest",

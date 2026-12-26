@@ -11,28 +11,12 @@ data "aws_availability_zones" "available" {
   state = "available"
 }
 
-resource "aws_vpc" "main" {
-  cidr_block           = var.vpc_cidr
-  enable_dns_support   = true
-  enable_dns_hostnames = true
-  tags                 = merge(local.tags, { Name = "${local.name}-vpc" })
-}
-
-resource "aws_subnet" "public" {
-  count                   = 2
-  vpc_id                  = aws_vpc.main.id
-  cidr_block              = cidrsubnet(var.vpc_cidr, 4, count.index)
-  availability_zone       = data.aws_availability_zones.available.names[count.index]
-  map_public_ip_on_launch = true
-  tags                    = merge(local.tags, { Name = "${local.name}-public-${count.index + 1}" })
-}
-
-resource "aws_subnet" "private" {
-  count             = 2
-  vpc_id            = aws_vpc.main.id
-  cidr_block        = cidrsubnet(var.vpc_cidr, 4, count.index + 8)
-  availability_zone = data.aws_availability_zones.available.names[count.index]
-  tags              = merge(local.tags, { Name = "${local.name}-private-${count.index + 1}" })
+module "network" {
+  source             = "./modules/network"
+  project_name       = var.project_name
+  environment        = var.environment
+  vpc_cidr           = var.vpc_cidr
+  availability_zones = slice(data.aws_availability_zones.available.names, 0, 2)
 }
 
 resource "aws_ecr_repository" "api" {
@@ -59,7 +43,7 @@ resource "aws_cloudwatch_log_group" "api" {
 
 resource "aws_db_subnet_group" "main" {
   name       = "${local.name}-db-subnets"
-  subnet_ids = aws_subnet.private[*].id
+  subnet_ids = module.network.private_subnet_ids
   tags       = local.tags
 }
 
@@ -83,7 +67,7 @@ resource "aws_db_instance" "main" {
 
 resource "aws_elasticache_subnet_group" "main" {
   name       = "${local.name}-redis-subnets"
-  subnet_ids = aws_subnet.private[*].id
+  subnet_ids = module.network.private_subnet_ids
 }
 
 resource "aws_elasticache_replication_group" "main" {
@@ -99,8 +83,49 @@ resource "aws_elasticache_replication_group" "main" {
   tags                       = local.tags
 }
 
-output "vpc_id" { value = aws_vpc.main.id }
+output "vpc_id" { value = module.network.vpc_id }
 output "ecr_repository_url" { value = aws_ecr_repository.api.repository_url }
 output "ecs_cluster_name" { value = aws_ecs_cluster.main.name }
 output "rds_endpoint" { value = aws_db_instance.main.address }
 output "redis_endpoint" { value = aws_elasticache_replication_group.main.primary_endpoint_address }
+
+moved {
+  from = aws_vpc.main
+  to   = module.network.aws_vpc.main
+}
+moved {
+  from = aws_subnet.public
+  to   = module.network.aws_subnet.public
+}
+moved {
+  from = aws_subnet.private
+  to   = module.network.aws_subnet.private
+}
+moved {
+  from = aws_internet_gateway.main
+  to   = module.network.aws_internet_gateway.main
+}
+moved {
+  from = aws_route_table.public
+  to   = module.network.aws_route_table.public
+}
+moved {
+  from = aws_route_table.private
+  to   = module.network.aws_route_table.private
+}
+moved {
+  from = aws_route_table_association.public
+  to   = module.network.aws_route_table_association.public
+}
+moved {
+  from = aws_route_table_association.private
+  to   = module.network.aws_route_table_association.private
+}
+moved {
+  from = aws_eip.nat
+  to   = module.network.aws_eip.nat
+}
+moved {
+  from = aws_nat_gateway.main
+  to   = module.network.aws_nat_gateway.main
+}

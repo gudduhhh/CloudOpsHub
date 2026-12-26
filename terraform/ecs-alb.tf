@@ -31,7 +31,7 @@ resource "aws_iam_role_policy_attachment" "ecs_execution" {
 
 resource "aws_security_group" "alb" {
   name   = "${local.name}-alb-sg"
-  vpc_id = aws_vpc.main.id
+  vpc_id = module.network.vpc_id
 
   ingress {
     from_port   = 80
@@ -51,7 +51,7 @@ resource "aws_security_group" "alb" {
 
 resource "aws_security_group" "ecs" {
   name   = "${local.name}-ecs-sg"
-  vpc_id = aws_vpc.main.id
+  vpc_id = module.network.vpc_id
 
   ingress {
     from_port       = var.container_port
@@ -80,7 +80,7 @@ resource "aws_lb" "main" {
   name               = substr(replace("${local.name}-alb", "_", "-"), 0, 32)
   load_balancer_type = "application"
   security_groups    = [aws_security_group.alb.id]
-  subnets            = aws_subnet.public[*].id
+  subnets            = module.network.public_subnet_ids
   tags               = local.tags
 }
 
@@ -89,7 +89,7 @@ resource "aws_lb_target_group" "api" {
   port        = var.container_port
   protocol    = "HTTP"
   target_type = "ip"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = module.network.vpc_id
 
   health_check {
     path                = "/api/docs"
@@ -157,7 +157,7 @@ resource "aws_ecs_service" "api" {
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets          = aws_subnet.private[*].id
+    subnets          = module.network.private_subnet_ids
     security_groups  = [aws_security_group.ecs.id]
     assign_public_ip = false
   }

@@ -1,6 +1,6 @@
 resource "aws_security_group" "rds" {
   name   = "${local.name}-rds-sg"
-  vpc_id = aws_vpc.main.id
+  vpc_id = module.network.vpc_id
 
   ingress {
     from_port       = 5432
@@ -21,7 +21,7 @@ resource "aws_security_group" "rds" {
 
 resource "aws_security_group" "redis" {
   name   = "${local.name}-redis-sg"
-  vpc_id = aws_vpc.main.id
+  vpc_id = module.network.vpc_id
 
   ingress {
     from_port       = 6379

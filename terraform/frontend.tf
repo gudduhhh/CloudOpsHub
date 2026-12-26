@@ -35,7 +35,7 @@ resource "aws_ecs_task_definition" "frontend" {
 
 resource "aws_ecs_service" "frontend" {
   name            = "${local.name}-frontend"
-  cluster         = aws_ecs_cluster.main.id
+  cluster         = module.ecs.cluster_id
   task_definition = aws_ecs_task_definition.frontend.arn
   desired_count   = 1
   launch_type     = "FARGATE"

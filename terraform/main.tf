@@ -35,13 +35,10 @@ module "alb" {
   container_port    = var.container_port
 }
 
-resource "aws_ecs_cluster" "main" {
-  name = "${local.name}-cluster"
-  setting {
-    name  = "containerInsights"
-    value = "enabled"
-  }
-  tags = local.tags
+module "ecs" {
+  source       = "./modules/ecs"
+  project_name = var.project_name
+  environment  = var.environment
 }
 
 module "monitoring" {
@@ -49,13 +46,12 @@ module "monitoring" {
   project_name         = var.project_name
   environment          = var.environment
   alert_email          = var.alert_email
-  cluster_name         = aws_ecs_cluster.main.name
+  cluster_name         = module.ecs.cluster_name
   service_name         = aws_ecs_service.api.name
   load_balancer_suffix = module.alb.load_balancer_suffix
   target_group_suffix  = module.alb.api_target_group_suffix
   db_identifier        = module.database.db_identifier
 }
-
 module "database" {
   source             = "./modules/database"
   project_name       = var.project_name
@@ -75,7 +71,7 @@ module "redis" {
 
 output "vpc_id" { value = module.network.vpc_id }
 output "ecr_repository_url" { value = module.ecr.api_repository_url }
-output "ecs_cluster_name" { value = aws_ecs_cluster.main.name }
+output "ecs_cluster_name" { value = module.ecs.cluster_name }
 output "rds_endpoint" { value = module.database.endpoint }
 output "redis_endpoint" { value = module.redis.endpoint }
 
@@ -194,4 +190,8 @@ moved {
 moved {
   from = aws_lb_listener_rule.api
   to   = module.alb.aws_lb_listener_rule.api
+}
+moved {
+  from = aws_ecs_cluster.main
+  to   = module.ecs.aws_ecs_cluster.main
 }

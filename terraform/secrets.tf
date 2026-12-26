@@ -7,7 +7,7 @@ resource "aws_secretsmanager_secret" "database" {
 resource "aws_secretsmanager_secret_version" "database" {
   secret_id = aws_secretsmanager_secret.database.id
 
-  secret_string = "postgresql://cloudopshub:${var.database_password}@${aws_db_instance.main.address}:5432/cloudopshub?sslmode=no-verify"
+  secret_string = "postgresql://cloudopshub:${var.database_password}@${module.database.endpoint}:5432/cloudopshub?sslmode=no-verify"
 }
 
 output "database_secret_arn" {

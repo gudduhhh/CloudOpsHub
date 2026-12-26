@@ -39,3 +39,8 @@ variable "jwt_secret" {
   sensitive = true
   default   = "cloudopshub-demo-jwt-secret-change-me"
 }
+
+variable "github_repository" {
+  type    = string
+  default = "gudduhhh/CloudOpsHub"
+}

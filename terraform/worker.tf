@@ -1,14 +1,3 @@
-resource "aws_ecr_repository" "worker" {
-  name                 = "${local.name}-worker"
-  image_tag_mutability = "MUTABLE"
-
-  image_scanning_configuration {
-    scan_on_push = true
-  }
-
-  tags = local.tags
-}
-
 resource "aws_ecs_task_definition" "worker" {
   family                   = "${local.name}-worker"
   network_mode             = "awsvpc"
@@ -20,7 +9,7 @@ resource "aws_ecs_task_definition" "worker" {
   container_definitions = jsonencode([
     {
       name      = "worker"
-      image     = "${aws_ecr_repository.worker.repository_url}:latest"
+      image     = "${module.ecr.worker_repository_url}:latest"
       essential = true
 
       secrets = [{
@@ -31,7 +20,7 @@ resource "aws_ecs_task_definition" "worker" {
       logConfiguration = {
         logDriver = "awslogs"
         options = {
-          "awslogs-group"         = aws_cloudwatch_log_group.api.name
+          "awslogs-group"         = module.monitoring.log_group_name
           "awslogs-region"        = var.aws_region
           "awslogs-stream-prefix" = "worker"
         }
@@ -44,13 +33,13 @@ resource "aws_ecs_task_definition" "worker" {
 
 resource "aws_ecs_service" "worker" {
   name            = "${local.name}-worker"
-  cluster         = aws_ecs_cluster.main.id
+  cluster         = module.ecs.cluster_id
   task_definition = aws_ecs_task_definition.worker.arn
   desired_count   = 1
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets          = aws_subnet.private[*].id
+    subnets          = module.network.private_subnet_ids
     security_groups  = [aws_security_group.ecs.id]
     assign_public_ip = false
   }
@@ -59,5 +48,5 @@ resource "aws_ecs_service" "worker" {
 }
 
 output "worker_ecr_repository_url" {
-  value = aws_ecr_repository.worker.repository_url
+  value = module.ecr.worker_repository_url
 }

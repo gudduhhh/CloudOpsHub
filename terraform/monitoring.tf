@@ -63,7 +63,7 @@ resource "aws_cloudwatch_metric_alarm" "rds_cpu_high" {
   threshold           = 75
 
   dimensions = {
-    DBInstanceIdentifier = aws_db_instance.main.identifier
+    DBInstanceIdentifier = module.database.db_identifier
   }
 
   alarm_actions      = [aws_sns_topic.alerts.arn]

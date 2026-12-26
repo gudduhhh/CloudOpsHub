@@ -40,28 +40,13 @@ resource "aws_cloudwatch_log_group" "api" {
   tags              = local.tags
 }
 
-resource "aws_db_subnet_group" "main" {
-  name       = "${local.name}-db-subnets"
-  subnet_ids = module.network.private_subnet_ids
-  tags       = local.tags
-}
-
-resource "aws_db_instance" "main" {
-  identifier              = "${local.name}-postgres"
-  engine                  = "postgres"
-  engine_version          = "16"
-  instance_class          = "db.t4g.micro"
-  allocated_storage       = 20
-  db_name                 = "cloudopshub"
-  username                = "cloudopshub"
-  password                = var.database_password
-  db_subnet_group_name    = aws_db_subnet_group.main.name
-  skip_final_snapshot     = true
-  storage_encrypted       = true
-  publicly_accessible     = false
-  vpc_security_group_ids  = [aws_security_group.rds.id]
-  backup_retention_period = 7
-  tags                    = local.tags
+module "database" {
+  source             = "./modules/database"
+  project_name       = var.project_name
+  environment        = var.environment
+  private_subnet_ids = module.network.private_subnet_ids
+  security_group_id  = aws_security_group.rds.id
+  database_password  = var.database_password
 }
 
 resource "aws_elasticache_subnet_group" "main" {
@@ -85,7 +70,7 @@ resource "aws_elasticache_replication_group" "main" {
 output "vpc_id" { value = module.network.vpc_id }
 output "ecr_repository_url" { value = module.ecr.api_repository_url }
 output "ecs_cluster_name" { value = aws_ecs_cluster.main.name }
-output "rds_endpoint" { value = aws_db_instance.main.address }
+output "rds_endpoint" { value = module.database.endpoint }
 output "redis_endpoint" { value = aws_elasticache_replication_group.main.primary_endpoint_address }
 
 moved {
@@ -143,4 +128,12 @@ moved {
 
 output "frontend_ecr_repository_url" {
   value = module.ecr.frontend_repository_url
+}
+moved {
+  from = aws_db_subnet_group.main
+  to   = module.database.aws_db_subnet_group.main
+}
+moved {
+  from = aws_db_instance.main
+  to   = module.database.aws_db_instance.main
 }

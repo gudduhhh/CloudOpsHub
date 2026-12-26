@@ -23,6 +23,11 @@ resource "aws_ecs_task_definition" "worker" {
       image     = "${aws_ecr_repository.worker.repository_url}:latest"
       essential = true
 
+      secrets = [{
+        name      = "DATABASE_URL"
+        valueFrom = "${aws_secretsmanager_secret.database.arn}:database_url::"
+      }]
+
       logConfiguration = {
         logDriver = "awslogs"
         options = {

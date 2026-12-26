@@ -125,6 +125,10 @@ resource "aws_ecs_task_definition" "api" {
       name      = "api"
       image     = var.container_image != "" ? var.container_image : "${aws_ecr_repository.api.repository_url}:latest"
       essential = true
+      secrets = [{
+        name      = "DATABASE_URL"
+        valueFrom = "${aws_secretsmanager_secret.database.arn}:database_url::"
+      }]
       portMappings = [{
         containerPort = var.container_port
         hostPort      = var.container_port

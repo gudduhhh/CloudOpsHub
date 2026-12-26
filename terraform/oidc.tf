@@ -46,9 +46,66 @@ resource "aws_iam_role" "github_actions" {
   tags               = local.tags
 }
 
+data "aws_iam_policy_document" "github_actions_permissions" {
+  statement {
+    actions = [
+      "ecr:GetAuthorizationToken"
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    actions = [
+      "ecr:BatchCheckLayerAvailability",
+      "ecr:CompleteLayerUpload",
+      "ecr:InitiateLayerUpload",
+      "ecr:PutImage",
+      "ecr:UploadLayerPart"
+    ]
+    resources = [
+      aws_ecr_repository.api.arn,
+      aws_ecr_repository.frontend.arn,
+      aws_ecr_repository.worker.arn
+    ]
+  }
+
+  statement {
+    actions = [
+      "ecs:DescribeServices",
+      "ecs:DescribeTaskDefinition",
+      "ecs:UpdateService",
+      "ecs:RegisterTaskDefinition"
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    actions = [
+      "iam:PassRole"
+    ]
+    resources = [
+      aws_iam_role.ecs_execution.arn
+    ]
+  }
+
+  statement {
+    actions = [
+      "logs:DescribeLogStreams",
+      "logs:GetLogEvents"
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_policy" "github_actions" {
+  name   = "${local.name}-github-actions-policy"
+  policy = data.aws_iam_policy_document.github_actions_permissions.json
+  tags   = local.tags
+}
+
 resource "aws_iam_role_policy_attachment" "github_actions" {
   role       = aws_iam_role.github_actions.name
-  policy_arn = "arn:aws:iam::aws:policy/AdministratorAccess"
+  policy_arn = aws_iam_policy.github_actions.arn
 }
 
 output "github_actions_role_arn" {

@@ -1,0 +1,64 @@
+﻿name: Deploy CloudOpsHub to ECS
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Image tag to deploy"
+        required: true
+        default: "latest"
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ap-south-1
+  ECS_CLUSTER: cloudopshub-production-cluster
+  API_SERVICE: cloudopshub-production-api
+  FRONTEND_SERVICE: cloudopshub-production-frontend
+  WORKER_SERVICE: cloudopshub-production-worker
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ secrets.AWS_GITHUB_ACTIONS_ROLE_ARN }}
+
+      - name: Deploy API
+        run: |
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER" \
+            --service "$API_SERVICE" \
+            --force-new-deployment \
+            --query "service.serviceName" \
+            --output text
+
+      - name: Deploy frontend
+        run: |
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER" \
+            --service "$FRONTEND_SERVICE" \
+            --force-new-deployment \
+            --query "service.serviceName" \
+            --output text
+
+      - name: Deploy worker
+        run: |
+          aws ecs update-service \
+            --cluster "$ECS_CLUSTER" \
+            --service "$WORKER_SERVICE" \
+            --force-new-deployment \
+            --query "service.serviceName" \
+            --output text
+
+      - name: Wait for ECS services
+        run: |
+          aws ecs wait services-stable \
+            --cluster "$ECS_CLUSTER" \
+            --services "$API_SERVICE" "$FRONTEND_SERVICE" "$WORKER_SERVICE"

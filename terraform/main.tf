@@ -34,10 +34,16 @@ resource "aws_ecs_cluster" "main" {
   tags = local.tags
 }
 
-resource "aws_cloudwatch_log_group" "api" {
-  name              = "/ecs/${local.name}/api"
-  retention_in_days = 30
-  tags              = local.tags
+module "monitoring" {
+  source               = "./modules/monitoring"
+  project_name         = var.project_name
+  environment          = var.environment
+  alert_email          = var.alert_email
+  cluster_name         = aws_ecs_cluster.main.name
+  service_name         = aws_ecs_service.api.name
+  load_balancer_suffix = aws_lb.main.arn_suffix
+  target_group_suffix  = aws_lb_target_group.api.arn_suffix
+  db_identifier        = module.database.db_identifier
 }
 
 module "database" {
@@ -134,4 +140,28 @@ moved {
 moved {
   from = aws_elasticache_replication_group.main
   to   = module.redis.aws_elasticache_replication_group.main
+}
+moved {
+  from = aws_cloudwatch_log_group.api
+  to   = module.monitoring.aws_cloudwatch_log_group.api
+}
+moved {
+  from = aws_sns_topic.alerts
+  to   = module.monitoring.aws_sns_topic.alerts
+}
+moved {
+  from = aws_sns_topic_subscription.email
+  to   = module.monitoring.aws_sns_topic_subscription.email
+}
+moved {
+  from = aws_cloudwatch_metric_alarm.ecs_cpu_high
+  to   = module.monitoring.aws_cloudwatch_metric_alarm.ecs_cpu_high
+}
+moved {
+  from = aws_cloudwatch_metric_alarm.alb_5xx
+  to   = module.monitoring.aws_cloudwatch_metric_alarm.alb_5xx
+}
+moved {
+  from = aws_cloudwatch_metric_alarm.rds_cpu_high
+  to   = module.monitoring.aws_cloudwatch_metric_alarm.rds_cpu_high
 }

@@ -63,9 +63,9 @@ data "aws_iam_policy_document" "github_actions_permissions" {
       "ecr:UploadLayerPart"
     ]
     resources = [
-      aws_ecr_repository.api.arn,
-      aws_ecr_repository.frontend.arn,
-      aws_ecr_repository.worker.arn
+      module.ecr.api_repository_arn,
+      module.ecr.frontend_repository_arn,
+      module.ecr.worker_repository_arn
     ]
   }
 

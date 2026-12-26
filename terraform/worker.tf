@@ -1,14 +1,3 @@
-resource "aws_ecr_repository" "worker" {
-  name                 = "${local.name}-worker"
-  image_tag_mutability = "MUTABLE"
-
-  image_scanning_configuration {
-    scan_on_push = true
-  }
-
-  tags = local.tags
-}
-
 resource "aws_ecs_task_definition" "worker" {
   family                   = "${local.name}-worker"
   network_mode             = "awsvpc"
@@ -20,7 +9,7 @@ resource "aws_ecs_task_definition" "worker" {
   container_definitions = jsonencode([
     {
       name      = "worker"
-      image     = "${aws_ecr_repository.worker.repository_url}:latest"
+      image     = "${module.ecr.worker_repository_url}:latest"
       essential = true
 
       secrets = [{
@@ -59,5 +48,5 @@ resource "aws_ecs_service" "worker" {
 }
 
 output "worker_ecr_repository_url" {
-  value = aws_ecr_repository.worker.repository_url
+  value = module.ecr.worker_repository_url
 }

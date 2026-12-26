@@ -1,17 +1,4 @@
-resource "aws_ecr_repository" "frontend" {
-  name                 = "${local.name}-frontend"
-  image_tag_mutability = "MUTABLE"
 
-  image_scanning_configuration {
-    scan_on_push = true
-  }
-
-  tags = local.tags
-}
-
-output "frontend_ecr_repository_url" {
-  value = aws_ecr_repository.frontend.repository_url
-}
 resource "aws_lb_target_group" "frontend" {
   name        = trimsuffix(substr(replace("${local.name}-frontend-tg", "_", "-"), 0, 32), "-")
   port        = 3000
@@ -57,7 +44,7 @@ resource "aws_ecs_task_definition" "frontend" {
   container_definitions = jsonencode([
     {
       name      = "frontend"
-      image     = "${aws_ecr_repository.frontend.repository_url}:latest"
+      image     = "${module.ecr.frontend_repository_url}:latest"
       essential = true
 
       portMappings = [{

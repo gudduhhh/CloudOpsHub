@@ -124,7 +124,7 @@ resource "aws_ecs_task_definition" "api" {
   container_definitions = jsonencode([
     {
       name        = "api"
-      image       = var.container_image != "" ? var.container_image : "${aws_ecr_repository.api.repository_url}:latest"
+      image       = var.container_image != "" ? var.container_image : "${module.ecr.api_repository_url}:latest"
       essential   = true
       environment = [{ name = "JWT_SECRET", value = var.jwt_secret }]
       secrets = [{

@@ -11,19 +11,18 @@ data "aws_availability_zones" "available" {
   state = "available"
 }
 
+module "ecr" {
+  source       = "./modules/ecr"
+  project_name = var.project_name
+  environment  = var.environment
+}
+
 module "network" {
   source             = "./modules/network"
   project_name       = var.project_name
   environment        = var.environment
   vpc_cidr           = var.vpc_cidr
   availability_zones = slice(data.aws_availability_zones.available.names, 0, 2)
-}
-
-resource "aws_ecr_repository" "api" {
-  name                 = "${local.name}-api"
-  image_tag_mutability = "MUTABLE"
-  image_scanning_configuration { scan_on_push = true }
-  tags = local.tags
 }
 
 resource "aws_ecs_cluster" "main" {
@@ -84,7 +83,7 @@ resource "aws_elasticache_replication_group" "main" {
 }
 
 output "vpc_id" { value = module.network.vpc_id }
-output "ecr_repository_url" { value = aws_ecr_repository.api.repository_url }
+output "ecr_repository_url" { value = module.ecr.api_repository_url }
 output "ecs_cluster_name" { value = aws_ecs_cluster.main.name }
 output "rds_endpoint" { value = aws_db_instance.main.address }
 output "redis_endpoint" { value = aws_elasticache_replication_group.main.primary_endpoint_address }
@@ -128,4 +127,20 @@ moved {
 moved {
   from = aws_nat_gateway.main
   to   = module.network.aws_nat_gateway.main
+}
+moved {
+  from = aws_ecr_repository.api
+  to   = module.ecr.aws_ecr_repository.api
+}
+moved {
+  from = aws_ecr_repository.frontend
+  to   = module.ecr.aws_ecr_repository.frontend
+}
+moved {
+  from = aws_ecr_repository.worker
+  to   = module.ecr.aws_ecr_repository.worker
+}
+
+output "frontend_ecr_repository_url" {
+  value = module.ecr.frontend_repository_url
 }

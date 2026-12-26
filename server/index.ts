@@ -1,3 +1,4 @@
+import "./bootstrap";
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -64,11 +65,12 @@ app.get("/api/health", async (_req, res) => {
       databaseTime: database.current_time,
       timestamp: new Date().toISOString(),
     });
-  } catch {
+  } catch (error) {
     res.status(503).json({
       service: "cloudopshub-api",
       status: "unhealthy",
       database: "disconnected",
+      error: error instanceof Error ? error.message : String(error),
     });
   }
 });

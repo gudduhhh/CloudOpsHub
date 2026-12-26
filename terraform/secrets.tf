@@ -7,12 +7,7 @@ resource "aws_secretsmanager_secret" "database" {
 resource "aws_secretsmanager_secret_version" "database" {
   secret_id = aws_secretsmanager_secret.database.id
 
-  secret_string = jsonencode({
-    username     = "cloudopshub"
-    password     = var.database_password
-    database     = "cloudopshub"
-    database_url = "postgresql://cloudopshub:${var.database_password}@${aws_db_instance.main.address}:5432/cloudopshub"
-  })
+  secret_string = "postgresql://cloudopshub:${var.database_password}@${aws_db_instance.main.address}:5432/cloudopshub?sslmode=no-verify"
 }
 
 output "database_secret_arn" {

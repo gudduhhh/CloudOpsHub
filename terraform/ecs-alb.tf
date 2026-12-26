@@ -92,7 +92,8 @@ resource "aws_lb_target_group" "api" {
   vpc_id      = aws_vpc.main.id
 
   health_check {
-    path                = "/api/health"
+    path                = "/api/docs"
+    matcher             = "200-399"
     healthy_threshold   = 2
     unhealthy_threshold = 3
     interval            = 30
@@ -122,9 +123,10 @@ resource "aws_ecs_task_definition" "api" {
 
   container_definitions = jsonencode([
     {
-      name      = "api"
-      image     = var.container_image != "" ? var.container_image : "${aws_ecr_repository.api.repository_url}:latest"
-      essential = true
+      name        = "api"
+      image       = var.container_image != "" ? var.container_image : "${aws_ecr_repository.api.repository_url}:latest"
+      essential   = true
+      environment = [{ name = "JWT_SECRET", value = var.jwt_secret }]
       secrets = [{
         name      = "DATABASE_URL"
         valueFrom = aws_secretsmanager_secret.database.arn

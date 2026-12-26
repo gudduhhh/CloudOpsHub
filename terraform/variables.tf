@@ -33,3 +33,9 @@ variable "alert_email" {
   type    = string
   default = ""
 }
+
+variable "jwt_secret" {
+  type      = string
+  sensitive = true
+  default   = "cloudopshub-demo-jwt-secret-change-me"
+}

@@ -272,3 +272,47 @@ Prometheus metrics: http://localhost:4000/api/metrics
 Health check: http://localhost:4000/api/health
 
 The API includes Helmet security headers and rate limiting.
+
+## AWS Production Deployment
+
+CloudOpsHub is deployed on AWS using Terraform and ECS Fargate.
+
+### AWS Architecture
+
+- Amazon VPC with public and private subnets
+- Application Load Balancer for frontend and API routing
+- ECS Fargate services for API, frontend and worker
+- Amazon ECR repositories for container images
+- Amazon RDS PostgreSQL
+- Amazon ElastiCache Redis
+- AWS Secrets Manager for database credentials
+- CloudWatch logs, metrics and alarms
+- SNS email alerts
+- ECS CPU target-tracking autoscaling
+- GitHub Actions OIDC with IAM least-privilege access
+
+### Terraform Modules
+
+Terraform infrastructure is organized into reusable modules:
+
+- Network
+- ECR
+- ECS
+- ALB
+- Database
+- Redis
+- IAM
+- Monitoring
+
+### Validation
+
+The project has been verified with:
+
+- Terraform validation
+- TypeScript typecheck
+- Docker integration tests
+- Trivy security scanning
+- Production API smoke tests
+- ECS service health checks
+- Database connectivity verification
+

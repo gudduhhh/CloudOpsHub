@@ -49,29 +49,19 @@ module "database" {
   database_password  = var.database_password
 }
 
-resource "aws_elasticache_subnet_group" "main" {
-  name       = "${local.name}-redis-subnets"
-  subnet_ids = module.network.private_subnet_ids
-}
-
-resource "aws_elasticache_replication_group" "main" {
-  replication_group_id       = replace(local.name, "_", "-")
-  description                = "Redis cache for CloudOpsHub"
-  engine                     = "redis"
-  node_type                  = "cache.t4g.micro"
-  num_cache_clusters         = 1
-  port                       = 6379
-  subnet_group_name          = aws_elasticache_subnet_group.main.name
-  automatic_failover_enabled = false
-  security_group_ids         = [aws_security_group.redis.id]
-  tags                       = local.tags
+module "redis" {
+  source             = "./modules/redis"
+  project_name       = var.project_name
+  environment        = var.environment
+  private_subnet_ids = module.network.private_subnet_ids
+  security_group_id  = aws_security_group.redis.id
 }
 
 output "vpc_id" { value = module.network.vpc_id }
 output "ecr_repository_url" { value = module.ecr.api_repository_url }
 output "ecs_cluster_name" { value = aws_ecs_cluster.main.name }
 output "rds_endpoint" { value = module.database.endpoint }
-output "redis_endpoint" { value = aws_elasticache_replication_group.main.primary_endpoint_address }
+output "redis_endpoint" { value = module.redis.endpoint }
 
 moved {
   from = aws_vpc.main
@@ -136,4 +126,12 @@ moved {
 moved {
   from = aws_db_instance.main
   to   = module.database.aws_db_instance.main
+}
+moved {
+  from = aws_elasticache_subnet_group.main
+  to   = module.redis.aws_elasticache_subnet_group.main
+}
+moved {
+  from = aws_elasticache_replication_group.main
+  to   = module.redis.aws_elasticache_replication_group.main
 }

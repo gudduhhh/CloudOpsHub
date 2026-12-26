@@ -52,3 +52,5 @@ src-final-backup/
 *.tfstate.*
 crash.log
 terraform/tfplan
+terraform/environments/*/terraform.tfvars
+terraform/environments/*/*.tfstate*
